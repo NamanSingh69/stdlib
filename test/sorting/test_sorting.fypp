@@ -883,6 +883,28 @@ contains
         call test_real_radix_sort( rand_r32, "rand-real32", ltest )
         call check(error, ltest)
         if (allocated(error)) return
+
+        ! array sections with a stride
+        #:for k1 in ["sp", "dp"]
+        block
+            real(${k1}$) :: x(6), work(6)
+
+            x = [5.0_${k1}$, 60.0_${k1}$, 3.0_${k1}$, 40.0_${k1}$, 1.0_${k1}$, 20.0_${k1}$]
+            call radix_sort( x(::2) )
+            call check(error, all(x == [1.0_${k1}$, 60.0_${k1}$, 3.0_${k1}$, 40.0_${k1}$, 5.0_${k1}$, 20.0_${k1}$]), &
+                "RADIX_SORT did not sort a real(${k1}$) section with a stride.")
+            if (allocated(error)) return
+
+            work = 7.0_${k1}$
+            call radix_sort( x(2::2), work = work(::2) )
+            call check(error, all(x == [1.0_${k1}$, 20.0_${k1}$, 3.0_${k1}$, 40.0_${k1}$, 5.0_${k1}$, 60.0_${k1}$]), &
+                "RADIX_SORT did not sort a real(${k1}$) section using a work section.")
+            if (allocated(error)) return
+            call check(error, all(work(2::2) == 7.0_${k1}$), &
+                "RADIX_SORT changed real(${k1}$) elements outside the work section.")
+            if (allocated(error)) return
+        end block
+        #:endfor
     end subroutine test_real_radix_sorts
 
     subroutine test_int_sorts(error)

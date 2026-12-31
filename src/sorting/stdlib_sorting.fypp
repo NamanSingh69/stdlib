@@ -603,14 +603,14 @@ module stdlib_sorting
         end subroutine int64_radix_sort
 
         module subroutine sp_radix_sort(array, work, reverse)
-            real(kind=sp), dimension(:), intent(inout), target :: array
-            real(kind=sp), dimension(:), intent(inout), target, optional :: work
+            real(kind=sp), dimension(:), intent(inout), contiguous, target :: array
+            real(kind=sp), dimension(:), intent(inout), contiguous, target, optional :: work
             logical, intent(in), optional :: reverse
         end subroutine sp_radix_sort
 
         module subroutine dp_radix_sort(array, work, reverse)
-            real(kind=dp), dimension(:), intent(inout), target :: array
-            real(kind=dp), dimension(:), intent(inout), target, optional :: work
+            real(kind=dp), dimension(:), intent(inout), contiguous, target :: array
+            real(kind=dp), dimension(:), intent(inout), contiguous, target, optional :: work
             logical, intent(in), optional :: reverse
         end subroutine dp_radix_sort
     end interface radix_sort
