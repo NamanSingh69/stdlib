@@ -317,8 +317,8 @@ contains
 
     module subroutine sp_radix_sort(array, work, reverse)
         use iso_c_binding
-        real(kind=sp), dimension(:), intent(inout), target :: array
-        real(kind=sp), dimension(:), intent(inout), target, optional :: work
+        real(kind=sp), dimension(:), intent(inout), contiguous, target :: array
+        real(kind=sp), dimension(:), intent(inout), contiguous, target, optional :: work
         logical, intent(in), optional :: reverse
         integer(kind=int_index) :: i, N, pos, rev_pos
         integer(kind=int32), dimension(:), pointer :: arri32
@@ -420,8 +420,8 @@ contains
 
     module subroutine dp_radix_sort(array, work, reverse)
         use iso_c_binding
-        real(kind=dp), dimension(:), intent(inout), target :: array
-        real(kind=dp), dimension(:), intent(inout), target, optional :: work
+        real(kind=dp), dimension(:), intent(inout), contiguous, target :: array
+        real(kind=dp), dimension(:), intent(inout), contiguous, target, optional :: work
         logical, intent(in), optional :: reverse
         integer(kind=int_index) :: i, N, pos, rev_pos
         integer(kind=int64), dimension(:), pointer :: arri64
