@@ -1,0 +1,19 @@
+name: hunt
+on: push
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: 3.x}
+      - run: pip install -r config/requirements.txt
+      - uses: fortran-lang/setup-fpm@v12
+        with: {fpm-version: v0.14.0}
+      - run: |
+          gfortran --version | head -1
+          python config/fypp_deployment.py
+          mkdir -p app && cp hunt_main.f90 app/hunt.f90
+          fpm build --profile release --flag "-ffree-line-length-none" > b.txt 2>&1 || { grep -B8 -A3 -E "Error" b.txt | head -150 | sed 's/^/RES /'; exit 1; }
+          timeout 900 fpm run hunt --profile release --flag "-ffree-line-length-none" 2>&1 | grep -aE "RES|rror|SIG|#" | head -300
