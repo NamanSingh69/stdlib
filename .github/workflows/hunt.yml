@@ -1,0 +1,28 @@
+name: hunt
+on: push
+jobs:
+  t:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-latest], fixed: ["yes","no"]}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: 3.x}
+      - run: pip install -r config/requirements.txt
+      - uses: fortran-lang/setup-fortran@v1.11.0
+        with: {compiler: gcc, version: '13'}
+      - uses: fortran-lang/setup-fpm@v12
+        with: {fpm-version: v0.14.0}
+      - if: matrix.fixed == 'no'
+        run: cp old_radix.f90 src/sorting/stdlib_sorting_radix_sort.f90; cp old_sorting.fypp src/sorting/stdlib_sorting.fypp
+      - run: |
+          set -o pipefail
+          python config/fypp_deployment.py
+          T=""; [ "${{ matrix.fixed }}" = no ] && T=test_sorting
+          fpm test $T --profile release > t.txt 2>&1 && C=0 || C=$?
+          echo "RES ${{ matrix.os }} fixed=${{ matrix.fixed }} exit $C passed $(grep -c PASSED t.txt) failed $(grep -c FAILED t.txt)"
+          mkdir -p app; cp stride.f90 app/stride.f90; fpm run stride --profile release 2>&1 | grep -aE "RES|rror" || true
+          grep -a -E "FAILED|did not sort|rror" t.txt | head -20 | sed 's/^/RES /'
